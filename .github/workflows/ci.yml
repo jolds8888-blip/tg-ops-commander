@@ -1,0 +1,21 @@
+name: Go CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+      - name: Run unit and RBAC tests with race detector
+        run: go test -v -race ./...
+      - name: Build static Linux binary
+        run: CGO_ENABLED=0 go build -trimpath -o tg-ops-commander ./cmd/tg-ops
+      - name: Smoke test JSON telemetry output
+        run: ./tg-ops-commander --status-json
